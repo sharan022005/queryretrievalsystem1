@@ -1,0 +1,36 @@
+version: '3.8'
+
+services:
+  query-system:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - API_TOKEN=065e57710dfed39cbec7d17db18a98f36b5f7a3966e9056c52d48b12f10b2a32
+      - LOG_LEVEL=INFO
+    volumes:
+      - ./logs:/app/logs
+      - ./embeddings_cache:/app/embeddings_cache
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Optional: Add PostgreSQL for metadata storage
+  postgres:
+    image: postgres:13
+    environment:
+      - POSTGRES_DB=query_system
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+volumes:
+  postgres_data:
